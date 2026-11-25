@@ -59,6 +59,7 @@ collections:
     fields:
       - { label: Titel, name: title, widget: string, i18n: true }
       - { label: Teil, name: part, widget: relation, collection: parts, value_field: '{{slug}}', i18n: duplicate }
+      - { label: Text, name: text, widget: text, required: false, i18n: true }
       - { label: Reihenfolge, name: order, widget: number, value_type: int, min: 0, i18n: duplicate }
 
   - name: items

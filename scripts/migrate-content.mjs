@@ -136,6 +136,7 @@ const assembledProfiles = source.getProfiles('de');
 const expected = JSON.parse(JSON.stringify(original));
 expected.parts.forEach(function (part) {
   part.sections.forEach(function (section) {
+    section.text = '';
     section.items.forEach(function (item) {
       item.dont = item['do-not'];
       delete item['do-not'];

@@ -89,6 +89,7 @@ export function generateLatex(doc) {
     if (part.intro) lines.push(escTex(mdToPlain(part.intro)));
     part.sections.forEach(function (section) {
       lines.push('\\subsection{' + escTex(section.title) + '}');
+      if (section.text) lines.push(escTex(section.text));
       section.items.forEach(function (item) {
         lines.push(texItem(item));
       });

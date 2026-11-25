@@ -66,6 +66,7 @@ export function buildDocDefinition(doc) {
     if (part.intro) content.push({ text: mdToPlain(part.intro), style: 'intro' });
     part.sections.forEach(function (section) {
       content.push({ text: section.title, style: 'section' });
+      if (section.text) content.push({ text: section.text, margin: [0, 0, 0, 6] });
       section.items.forEach(function (item) {
         content.push(itemTable(item));
       });

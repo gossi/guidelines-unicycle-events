@@ -36,6 +36,7 @@ export function renderDoc(doc, container) {
       html += '<section class="section">';
       html += '<h3 class="section-title">' + (partIndex + 1) + '.' + (sectionIndex + 1) + ' ' +
         escHtml(section.title) + '</h3>';
+      if (section.text) html += '<p class="section-text">' + escHtml(section.text) + '</p>';
       section.items.forEach(function (item) {
         html += renderItem(item);
       });

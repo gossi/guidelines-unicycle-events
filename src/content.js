@@ -153,7 +153,12 @@ function buildDoc(set) {
           .map(function (itemId) {
             return buildItem(set.items[itemId]);
           });
-        return { id: section.id, title: section.title, items: items };
+        return {
+          id: section.id,
+          title: section.title,
+          text: section.text ? String(section.text).trim() : '',
+          items: items,
+        };
       });
     return {
       id: part.id,
