@@ -1,0 +1,15 @@
+{
+  "name": "guidelines-unicycle-events",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "pdfmake": "^0.3.15"
+  },
+  "devDependencies": {
+    "vite": "8.3.8"
+  }
+}
