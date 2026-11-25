@@ -1,0 +1,139 @@
+# yaml-language-server: $schema=https://unpkg.com/@sveltia/cms/schema/sveltia-cms.json
+#
+# Content model for the Einrad-Freestyle guideline.
+# One entry per file, one folder per locale (content/de, content/en).
+# The filename is the id. Keep ids stable; profiles and relations depend on them.
+# Structural fields are i18n: duplicate so every locale file carries the same
+# part/section/order/phase/level values. The app falls back to de for fields a
+# locale leaves empty.
+
+backend:
+  name: github
+  repo: gossi/guidelines-unicycle-events
+  branch: main
+  squash_merges: true
+  # Deploy-preview detection for the Cloudflare Pages check runs.
+  preview_context: Cloudflare Pages
+  # Set after deploying the sveltia-cms-auth Worker for GitHub OAuth sign-in.
+  # Editors using a personal access token work without it.
+  # base_url: sveltia-cms-auth.<account>.workers.dev
+
+# Drafts live on cms/* branches with a pull request each. Nothing reaches
+# main until publish merges it.
+publish_mode: editorial_workflow
+
+# Adjust to the actual Pages production URL after the first deploy.
+site_url: https://guidelines-unicycle-events.pages.dev
+
+media_folder: /public/media
+public_folder: /media
+
+i18n:
+  structure: multiple_folders
+  locales: [de, en]
+
+collections:
+  - name: parts
+    label: Teile
+    label_singular: Teil
+    icon: category
+    folder: content/{{locale}}/parts
+    extension: md
+    format: frontmatter
+    i18n: true
+    summary: '{{title}}'
+    fields:
+      - { label: Titel, name: title, widget: string, i18n: true }
+      - { label: Intro, name: body, widget: richtext, i18n: true }
+      - { label: Reihenfolge, name: order, widget: number, value_type: int, min: 0, i18n: duplicate }
+
+  - name: sections
+    label: Abschnitte
+    label_singular: Abschnitt
+    icon: article
+    folder: content/{{locale}}/sections
+    extension: yaml
+    format: yaml
+    i18n: true
+    summary: '{{title}} ({{part}})'
+    fields:
+      - { label: Titel, name: title, widget: string, i18n: true }
+      - { label: Teil, name: part, widget: relation, collection: parts, value_field: '{{slug}}', i18n: duplicate }
+      - { label: Reihenfolge, name: order, widget: number, value_type: int, min: 0, i18n: duplicate }
+
+  - name: items
+    label: Arbeitspakete
+    label_singular: Arbeitspaket
+    icon: checklist
+    folder: content/{{locale}}/items
+    extension: md
+    format: frontmatter
+    i18n: true
+    summary: '{{title}} ({{section}})'
+    fields:
+      - { label: Titel, name: title, widget: string, i18n: true }
+      - { label: Abschnitt, name: section, widget: relation, collection: sections, value_field: '{{slug}}', i18n: duplicate }
+      - label: Phasen
+        name: phase
+        widget: select
+        multiple: true
+        options: [vorbereitung, durchführung, nachbereitung]
+        i18n: duplicate
+      - label: Level
+        name: level
+        widget: list
+        summary: '{{level}}: {{requirement}}'
+        i18n: duplicate
+        fields:
+          - { label: Ebene, name: level, widget: select, options: [state, regional, national] }
+          - { label: Anforderung, name: requirement, widget: select, options: [required, recommended] }
+      - { label: Kurzbeschreibung, name: body, widget: richtext, i18n: true }
+      - { label: Personal, name: personal, widget: list, label_singular: Person, i18n: true }
+      - { label: Material, name: material, widget: list, label_singular: Material, i18n: true }
+      - { label: Do, name: do, widget: list, label_singular: Punkt, i18n: true }
+      - { label: Do NOT, name: dont, widget: list, label_singular: Punkt, i18n: true }
+      - { label: Beispiele, name: examples, widget: list, label_singular: Beispiel, i18n: true }
+      - { label: Reihenfolge, name: order, widget: number, value_type: int, min: 0, i18n: duplicate }
+
+  - name: profiles
+    label: Profile
+    label_singular: Profil
+    icon: bookmark
+    folder: content/{{locale}}/profiles
+    extension: md
+    format: frontmatter
+    i18n: true
+    summary: '{{name}}'
+    fields:
+      - { label: Name, name: name, widget: string, i18n: true }
+      - label: Teile
+        name: parts
+        widget: relation
+        collection: parts
+        value_field: '{{slug}}'
+        multiple: true
+        min: 1
+        i18n: duplicate
+      - label: Abschnitte
+        name: sections
+        widget: relation
+        collection: sections
+        value_field: '{{slug}}'
+        multiple: true
+        i18n: duplicate
+      - { label: Beschreibung, name: body, widget: richtext, i18n: true }
+      - { label: Reihenfolge, name: order, widget: number, value_type: int, min: 0, i18n: duplicate }
+
+  - name: doc
+    label: Dokument
+    files:
+      - name: meta
+        label: Titel und Version
+        icon: info
+        i18n: true
+        file: content/{{locale}}/meta.yaml
+        format: yaml
+        fields:
+          - { label: Titel, name: title, widget: string, i18n: true }
+          - { label: Version, name: version, widget: string, i18n: duplicate }
+          - { label: Glossar, name: glossary, widget: list, label_singular: Eintrag, i18n: true }
