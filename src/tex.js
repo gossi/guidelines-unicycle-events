@@ -84,12 +84,12 @@ export function generateLatex(doc) {
   lines.push('\\tableofcontents');
   lines.push('\\newpage');
 
-  doc.parts.forEach(function (part) {
-    lines.push('\\section{' + escTex(part.title) + '}');
-    if (part.intro) lines.push(escTex(mdToPlain(part.intro)));
-    part.sections.forEach(function (section) {
+  doc.chapters.forEach(function (chapter) {
+    lines.push('\\section{' + escTex(chapter.title) + '}');
+    if (chapter.intro) lines.push(escTex(mdToPlain(chapter.intro)));
+    chapter.sections.forEach(function (section) {
       lines.push('\\subsection{' + escTex(section.title) + '}');
-      if (section.text) lines.push(escTex(section.text));
+      if (section.text) lines.push(escTex(mdToPlain(section.text)));
       section.items.forEach(function (item) {
         lines.push(texItem(item));
       });

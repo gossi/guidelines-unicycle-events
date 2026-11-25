@@ -43,10 +43,10 @@ export function fmtMeta(item) {
   return parts.join(' · ');
 }
 
-// Counts work packages across all parts and sections.
+// Counts work packages across all chapters and sections.
 export function countItems(doc) {
-  return doc.parts.reduce(function (total, part) {
-    return total + part.sections.reduce(function (sum, section) {
+  return doc.chapters.reduce(function (total, chapter) {
+    return total + chapter.sections.reduce(function (sum, section) {
       return sum + section.items.length;
     }, 0);
   }, 0);

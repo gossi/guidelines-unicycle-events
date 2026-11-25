@@ -1,7 +1,7 @@
 ---
 name: Landesmeisterschaft
 order: 0
-parts:
+chapters:
   - sportbetrieb
   - controlling
 sections:

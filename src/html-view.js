@@ -27,16 +27,16 @@ function renderItem(item) {
 export function renderDoc(doc, container) {
   let html = '<h1 class="doc-title">' + escHtml(doc.title) + '</h1>';
 
-  doc.parts.forEach(function (part, partIndex) {
-    html += '<section class="part">';
-    html += '<h2 class="part-title">' + (partIndex + 1) + '. ' + escHtml(part.title) + '</h2>';
-    if (part.intro) html += '<div class="part-intro">' + mdToHtml(part.intro) + '</div>';
+  doc.chapters.forEach(function (chapter, chapterIndex) {
+    html += '<section class="chapter">';
+    html += '<h2 class="chapter-title">' + (chapterIndex + 1) + '. ' + escHtml(chapter.title) + '</h2>';
+    if (chapter.intro) html += '<div class="chapter-intro">' + mdToHtml(chapter.intro) + '</div>';
 
-    part.sections.forEach(function (section, sectionIndex) {
+    chapter.sections.forEach(function (section, sectionIndex) {
       html += '<section class="section">';
-      html += '<h3 class="section-title">' + (partIndex + 1) + '.' + (sectionIndex + 1) + ' ' +
+      html += '<h3 class="section-title">' + (chapterIndex + 1) + '.' + (sectionIndex + 1) + ' ' +
         escHtml(section.title) + '</h3>';
-      if (section.text) html += '<p class="section-text">' + escHtml(section.text) + '</p>';
+      if (section.text) html += '<div class="section-text">' + mdToHtml(section.text) + '</div>';
       section.items.forEach(function (item) {
         html += renderItem(item);
       });
@@ -47,7 +47,7 @@ export function renderDoc(doc, container) {
   });
 
   if (doc.glossary && doc.glossary.length) {
-    html += '<section class="part"><h2 class="part-title">Glossar</h2>' + list(doc.glossary) + '</section>';
+    html += '<section class="chapter"><h2 class="chapter-title">Glossar</h2>' + list(doc.glossary) + '</section>';
   }
 
   container.innerHTML = html;

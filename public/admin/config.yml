@@ -4,8 +4,8 @@
 # One entry per file, one folder per locale (content/de, content/en).
 # The filename is the id. Keep ids stable; profiles and relations depend on them.
 # Structural fields are i18n: duplicate so every locale file carries the same
-# part/section/order/phase/level values. The app falls back to de for fields a
-# locale leaves empty.
+# chapter/section/order/phase/level values. The app falls back to de for fields
+# a locale leaves empty.
 
 backend:
   name: github
@@ -33,11 +33,11 @@ i18n:
   locales: [de, en]
 
 collections:
-  - name: parts
-    label: Teile
-    label_singular: Teil
+  - name: chapters
+    label: Kapitel
+    label_singular: Kapitel
     icon: category
-    folder: content/{{locale}}/parts
+    folder: content/{{locale}}/chapters
     extension: md
     format: frontmatter
     i18n: true
@@ -52,14 +52,14 @@ collections:
     label_singular: Abschnitt
     icon: article
     folder: content/{{locale}}/sections
-    extension: yaml
-    format: yaml
+    extension: md
+    format: frontmatter
     i18n: true
-    summary: '{{title}} ({{part}})'
+    summary: '{{title}} ({{chapter}})'
     fields:
       - { label: Titel, name: title, widget: string, i18n: true }
-      - { label: Teil, name: part, widget: relation, collection: parts, value_field: '{{slug}}', i18n: duplicate }
-      - { label: Text, name: text, widget: text, required: false, i18n: true }
+      - { label: Kapitel, name: chapter, widget: relation, collection: chapters, value_field: '{{slug}}', i18n: duplicate }
+      - { label: Text, name: body, widget: richtext, required: false, i18n: true }
       - { label: Reihenfolge, name: order, widget: number, value_type: int, min: 0, i18n: duplicate }
 
   - name: items
@@ -107,10 +107,10 @@ collections:
     summary: '{{name}}'
     fields:
       - { label: Name, name: name, widget: string, i18n: true }
-      - label: Teile
-        name: parts
+      - label: Kapitel
+        name: chapters
         widget: relation
-        collection: parts
+        collection: chapters
         value_field: '{{slug}}'
         multiple: true
         min: 1

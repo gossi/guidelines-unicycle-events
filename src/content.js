@@ -5,18 +5,18 @@ import { load } from 'js-yaml';
 // run both in the browser (via import.meta.glob) and in node (migration check).
 //
 // Expected layout, one folder per locale:
-//   content/<locale>/meta.yaml          singleton title/version/glossary
-//   content/<locale>/parts/<id>.md      frontmatter + intro as body
-//   content/<locale>/sections/<id>.yaml title, part relation, order
-//   content/<locale>/items/<id>.md      frontmatter + description as body
-//   content/<locale>/profiles/<id>.md   frontmatter + description as body
+//   content/<locale>/meta.yaml           singleton title/version/glossary
+//   content/<locale>/chapters/<id>.md    frontmatter + intro as body
+//   content/<locale>/sections/<id>.md    frontmatter + optional text as body
+//   content/<locale>/items/<id>.md       frontmatter + description as body
+//   content/<locale>/profiles/<id>.md    frontmatter + description as body
 //
 // Translated fields live per locale. Structural fields (relations, order,
 // phase, level) are duplicated into every locale file by Sveltia. Missing
 // locale files or empty fields fall back to the fallback locale, so partial
 // translations still render.
 
-const FILE_RE = /^content\/([^/]+)\/(meta\.yaml|(?:parts|sections|items|profiles)\/([^/]+)\.(md|yaml))$/;
+const FILE_RE = /^content\/([^/]+)\/(meta\.yaml|(?:chapters|sections|items|profiles)\/([^/]+)\.(md|yaml))$/;
 
 export function createContentSource(files, options) {
   const fallbackLocale = (options && options.fallbackLocale) || 'de';
@@ -83,7 +83,7 @@ function pickEntries(locale, entries, fallbackLocale) {
   const own = locale === fallbackLocale ? base : entries[locale] || {};
 
   const result = { meta: mergeEntries(base.meta || {}, own.meta || {}) };
-  for (const type of ['parts', 'sections', 'items', 'profiles']) {
+  for (const type of ['chapters', 'sections', 'items', 'profiles']) {
     const fb = base[type] || {};
     const it = own[type] || {};
     const ids = new Set(Object.keys(fb).concat(Object.keys(it)));
@@ -132,11 +132,11 @@ function buildDoc(set) {
   const meta = set.meta || {};
   const sections = set.sections || {};
 
-  const parts = sortedIds(set.parts || {}).map(function (partId) {
-    const part = set.parts[partId];
-    const partSections = Object.keys(sections)
+  const chapters = sortedIds(set.chapters || {}).map(function (chapterId) {
+    const chapter = set.chapters[chapterId];
+    const chapterSections = Object.keys(sections)
       .filter(function (id) {
-        return sections[id].part === partId;
+        return sections[id].chapter === chapterId;
       })
       .sort(function (a, b) {
         return orderValue(sections[a]) - orderValue(sections[b]) || a.localeCompare(b);
@@ -156,22 +156,22 @@ function buildDoc(set) {
         return {
           id: section.id,
           title: section.title,
-          text: section.text ? String(section.text).trim() : '',
+          text: (section._body || '').trim(),
           items: items,
         };
       });
     return {
-      id: part.id,
-      title: part.title,
-      intro: part._body || '',
-      sections: partSections,
+      id: chapter.id,
+      title: chapter.title,
+      intro: chapter._body || '',
+      sections: chapterSections,
     };
   });
 
   const doc = {
     title: meta.title || '',
     version: meta.version || '',
-    parts: parts,
+    chapters: chapters,
   };
   if (Array.isArray(meta.glossary) && meta.glossary.length) {
     doc.glossary = meta.glossary;
@@ -222,10 +222,10 @@ function buildProfiles(set) {
       name: profile.name,
       description: profile._body || '',
       selection: {
-        parts: (profile.parts || []).slice(),
+        chapters: (profile.chapters || []).slice(),
         sections: (profile.sections || []).map(function (sectionId) {
           const section = sections[sectionId];
-          return section ? section.part + '/' + sectionId : sectionId;
+          return section ? section.chapter + '/' + sectionId : sectionId;
         }),
       },
     };

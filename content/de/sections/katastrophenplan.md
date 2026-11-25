@@ -1,3 +1,5 @@
+---
 title: Katastrophenplan
-part: querschnitt
+chapter: querschnitt
 order: 3
+---

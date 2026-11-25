@@ -1,3 +1,5 @@
+---
 title: Siegerehrungen
-part: sportbetrieb
+chapter: sportbetrieb
 order: 2
+---

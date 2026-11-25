@@ -1,7 +1,7 @@
 ---
 name: Regiomeisterschaft
 order: 1
-parts:
+chapters:
   - sportbetrieb
   - controlling
 sections:

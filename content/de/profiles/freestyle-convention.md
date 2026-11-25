@@ -1,7 +1,7 @@
 ---
 name: Freestyle Convention
 order: 3
-parts:
+chapters:
   - controlling
 sections:
   - verpflegung

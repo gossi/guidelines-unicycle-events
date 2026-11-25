@@ -1,7 +1,7 @@
 ---
 name: Deutsche Meisterschaft
 order: 2
-parts:
+chapters:
   - sportbetrieb
   - eventbetrieb
   - controlling
