@@ -1,6 +1,6 @@
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import vfs from 'pdfmake/build/vfs_fonts.js';
-import { fmtMeta } from './meta.js';
+import { fmtMeta, mdToPlain } from './meta.js';
 
 pdfMake.addVirtualFileSystem(vfs);
 
@@ -27,11 +27,11 @@ function itemTable(item) {
     [{
       stack: [
         { text: 'Kurzbeschreibung', bold: true, margin: [0, 0, 0, 2] },
-        { text: item.description || ' ', fontSize: 9 },
+        { text: mdToPlain(item.description) || ' ', fontSize: 9 },
       ],
       colSpan: 2,
     }, {}],
-    [cellList('Do:', item.do), cellList('Do NOT:', item['do-not'])],
+    [cellList('Do:', item.do), cellList('Do NOT:', item.dont)],
     [{
       stack: [
         { text: 'Beispiele:', bold: true, margin: [0, 0, 0, 2] },
@@ -61,11 +61,12 @@ function itemTable(item) {
 
 export function buildDocDefinition(doc) {
   const content = [];
-  doc.parts.forEach(function (part) {
-    content.push({ text: part.title, style: 'part' });
-    if (part.intro) content.push({ text: part.intro, style: 'intro' });
-    part.sections.forEach(function (section) {
+  doc.chapters.forEach(function (chapter) {
+    content.push({ text: chapter.title, style: 'chapter' });
+    if (chapter.intro) content.push({ text: mdToPlain(chapter.intro), style: 'intro' });
+    chapter.sections.forEach(function (section) {
       content.push({ text: section.title, style: 'section' });
+      if (section.text) content.push({ text: mdToPlain(section.text), margin: [0, 0, 0, 6] });
       section.items.forEach(function (item) {
         content.push(itemTable(item));
       });
@@ -73,7 +74,7 @@ export function buildDocDefinition(doc) {
   });
 
   if (doc.glossary && doc.glossary.length) {
-    content.push({ text: 'Glossar', style: 'part' });
+    content.push({ text: 'Glossar', style: 'chapter' });
     content.push({ ul: doc.glossary.map(function (entry) { return { text: entry }; }) });
   }
 
@@ -81,7 +82,7 @@ export function buildDocDefinition(doc) {
     content,
     defaultStyle: { fontSize: 9.5 },
     styles: {
-      part: { fontSize: 15, bold: true, margin: [0, 16, 0, 4] },
+      chapter: { fontSize: 15, bold: true, margin: [0, 16, 0, 4] },
       section: { fontSize: 12, bold: true, margin: [0, 10, 0, 4] },
       intro: { italics: true, margin: [0, 0, 0, 6] },
     },

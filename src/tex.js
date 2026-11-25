@@ -1,4 +1,4 @@
-import { fmtMeta } from './meta.js';
+import { fmtMeta, mdToPlain } from './meta.js';
 
 export function escTex(value) {
   const replacements = {
@@ -48,9 +48,9 @@ function texItem(item) {
     texListCell('Personal', item.personal) + ' & ' + texListCell('Material', item.material) + '\\\\',
     '\\hline',
     '\\multicolumn{2}{|p{' + wide + '}|}{\\textbf{Kurzbeschreibung}' +
-      (item.description ? '\\par ' + escTex(item.description) : '') + '}\\\\',
+      (item.description ? '\\par ' + escTex(mdToPlain(item.description)) : '') + '}\\\\',
     '\\hline',
-    texListCell('Do:', item.do) + ' & ' + texListCell('Do NOT:', item['do-not']) + '\\\\',
+    texListCell('Do:', item.do) + ' & ' + texListCell('Do NOT:', item.dont) + '\\\\',
     '\\hline',
     '\\multicolumn{2}{|p{' + wide + '}|}{' + texListCell('Beispiele:', item.examples) + '}\\\\',
     '\\hline',
@@ -84,11 +84,12 @@ export function generateLatex(doc) {
   lines.push('\\tableofcontents');
   lines.push('\\newpage');
 
-  doc.parts.forEach(function (part) {
-    lines.push('\\section{' + escTex(part.title) + '}');
-    if (part.intro) lines.push(escTex(part.intro));
-    part.sections.forEach(function (section) {
+  doc.chapters.forEach(function (chapter) {
+    lines.push('\\section{' + escTex(chapter.title) + '}');
+    if (chapter.intro) lines.push(escTex(mdToPlain(chapter.intro)));
+    chapter.sections.forEach(function (section) {
       lines.push('\\subsection{' + escTex(section.title) + '}');
+      if (section.text) lines.push(escTex(mdToPlain(section.text)));
       section.items.forEach(function (item) {
         lines.push(texItem(item));
       });

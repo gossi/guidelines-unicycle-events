@@ -1,4 +1,4 @@
-import { countItems } from './meta.js';
+import { countItems, mdToPlain } from './meta.js';
 
 export function createSelection(options) {
   const { data, profiles, treeEl, profileEl, descEl, countEl, allBtn, noneBtn, onChange } = options;
@@ -10,46 +10,46 @@ export function createSelection(options) {
   return { applyProfile, selectedData, setAll };
 
   function buildTree() {
-    data.parts.forEach(function (part, partIndex) {
-      const partDiv = document.createElement('div');
-      partDiv.className = 'part';
+    data.chapters.forEach(function (chapter, chapterIndex) {
+      const chapterDiv = document.createElement('div');
+      chapterDiv.className = 'chapter';
 
       const label = document.createElement('label');
       const checkbox = document.createElement('input');
       checkbox.type = 'checkbox';
       checkbox.checked = true;
-      checkbox.className = 'part-cb';
-      checkbox.dataset.part = part.id;
+      checkbox.className = 'chapter-cb';
+      checkbox.dataset.chapter = chapter.id;
       label.appendChild(checkbox);
-      label.appendChild(document.createTextNode(' ' + (partIndex + 1) + '. ' + part.title));
-      partDiv.appendChild(label);
+      label.appendChild(document.createTextNode(' ' + (chapterIndex + 1) + '. ' + chapter.title));
+      chapterDiv.appendChild(label);
 
       const sections = document.createElement('div');
       sections.className = 'sections';
-      part.sections.forEach(function (section, sectionIndex) {
+      chapter.sections.forEach(function (section, sectionIndex) {
         const sectionLabel = document.createElement('label');
         const sectionBox = document.createElement('input');
         sectionBox.type = 'checkbox';
         sectionBox.checked = true;
         sectionBox.className = 'sec-cb';
-        sectionBox.dataset.part = part.id;
+        sectionBox.dataset.chapter = chapter.id;
         sectionBox.dataset.section = section.id;
         sectionLabel.appendChild(sectionBox);
         sectionLabel.appendChild(document.createTextNode(
-          ' ' + (partIndex + 1) + '.' + (sectionIndex + 1) + ' ' + section.title));
+          ' ' + (chapterIndex + 1) + '.' + (sectionIndex + 1) + ' ' + section.title));
         sections.appendChild(sectionLabel);
       });
-      partDiv.appendChild(sections);
-      treeEl.appendChild(partDiv);
+      chapterDiv.appendChild(sections);
+      treeEl.appendChild(chapterDiv);
     });
 
     treeEl.addEventListener('change', function (event) {
       const target = event.target;
-      if (target.classList.contains('part-cb')) {
-        treeEl.querySelectorAll('input.sec-cb[data-part="' + target.dataset.part + '"]')
+      if (target.classList.contains('chapter-cb')) {
+        treeEl.querySelectorAll('input.sec-cb[data-chapter="' + target.dataset.chapter + '"]')
           .forEach(function (box) { box.checked = target.checked; });
       }
-      updatePartStates();
+      updateChapterStates();
       resetProfile();
       sync();
     });
@@ -83,21 +83,21 @@ export function createSelection(options) {
       box.indeterminate = false;
     });
 
-    (profile.selection.parts || []).forEach(function (partId) {
-      treeEl.querySelectorAll('input.sec-cb[data-part="' + partId + '"]')
+    (profile.selection.chapters || []).forEach(function (chapterId) {
+      treeEl.querySelectorAll('input.sec-cb[data-chapter="' + chapterId + '"]')
         .forEach(function (box) { box.checked = true; });
     });
 
     (profile.selection.sections || []).forEach(function (key) {
-      const parts = key.split('/');
+      const [chapterId, sectionId] = key.split('/');
       const box = treeEl.querySelector(
-        'input.sec-cb[data-part="' + parts[0] + '"][data-section="' + parts[1] + '"]');
+        'input.sec-cb[data-chapter="' + chapterId + '"][data-section="' + sectionId + '"]');
       if (box) box.checked = true;
     });
 
-    updatePartStates();
+    updateChapterStates();
     profileEl.value = id;
-    updateDesc(profile.description || '');
+    updateDesc(mdToPlain(profile.description || ''));
     sync();
   }
 
@@ -110,14 +110,14 @@ export function createSelection(options) {
     sync();
   }
 
-  function updatePartStates() {
-    treeEl.querySelectorAll('.part').forEach(function (partDiv) {
-      const partBox = partDiv.querySelector('input.part-cb');
-      const sections = partDiv.querySelectorAll('input.sec-cb');
+  function updateChapterStates() {
+    treeEl.querySelectorAll('.chapter').forEach(function (chapterDiv) {
+      const chapterBox = chapterDiv.querySelector('input.chapter-cb');
+      const sections = chapterDiv.querySelectorAll('input.sec-cb');
       let checked = 0;
       sections.forEach(function (box) { if (box.checked) checked++; });
-      partBox.checked = sections.length > 0 && checked === sections.length;
-      partBox.indeterminate = checked > 0 && checked < sections.length;
+      chapterBox.checked = sections.length > 0 && checked === sections.length;
+      chapterBox.indeterminate = checked > 0 && checked < sections.length;
     });
   }
 
@@ -131,15 +131,20 @@ export function createSelection(options) {
   }
 
   function selectedData() {
-    const result = { title: data.title, version: data.version, parts: [] };
-    data.parts.forEach(function (part) {
-      const sections = part.sections.filter(function (section) {
+    const result = { title: data.title, version: data.version, chapters: [] };
+    data.chapters.forEach(function (chapter) {
+      const sections = chapter.sections.filter(function (section) {
         const box = treeEl.querySelector(
-          'input.sec-cb[data-part="' + part.id + '"][data-section="' + section.id + '"]');
+          'input.sec-cb[data-chapter="' + chapter.id + '"][data-section="' + section.id + '"]');
         return box && box.checked;
       });
       if (sections.length) {
-        result.parts.push({ id: part.id, title: part.title, intro: part.intro, sections });
+        result.chapters.push({
+          id: chapter.id,
+          title: chapter.title,
+          intro: chapter.intro,
+          sections,
+        });
       }
     });
     if (data.glossary) result.glossary = data.glossary;
@@ -148,8 +153,8 @@ export function createSelection(options) {
 
   function sync() {
     const selected = selectedData();
-    const total = data.parts.reduce(function (sum, part) {
-      return sum + part.sections.reduce(function (n, section) { return n + section.items.length; }, 0);
+    const total = data.chapters.reduce(function (sum, chapter) {
+      return sum + chapter.sections.reduce(function (n, section) { return n + section.items.length; }, 0);
     }, 0);
     countEl.textContent = countItems(selected) + ' von ' + total + ' Arbeitspaketen';
     if (onChange) onChange(selected);

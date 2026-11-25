@@ -45,14 +45,14 @@
       overflow: auto;
     }
 
-    .profiles {
+    .profiles, .locales {
       display: flex;
       align-items: center;
       gap: .5rem;
       flex-wrap: wrap;
       margin: .8rem 0 .2rem;
     }
-    .profiles select {
+    .profiles select, .locales select {
       font-size: 1rem;
       padding: .35rem .5rem;
       border-radius: 6px;
@@ -76,8 +76,8 @@
       max-height: 24rem;
       overflow: auto;
     }
-    #tree .part { margin-bottom: .35rem; }
-    #tree .part > label { font-weight: 600; }
+    #tree .chapter { margin-bottom: .35rem; }
+    #tree .chapter > label { font-weight: 600; }
     #tree .sections { margin: .15rem 0 .5rem 1.5rem; }
     #tree .sections label { display: block; font-weight: 400; padding: .05rem 0; }
     #tree input { margin-right: .45rem; }
@@ -119,9 +119,10 @@
     #preview-wrap[hidden] { display: none; }
 
     .doc .doc-title { font-size: 1.6rem; margin: 0 0 1rem; }
-    .doc .part-title { font-size: 1.25rem; margin: 1.6rem 0 .2rem; }
-    .doc .part-intro { color: #444; margin: 0 0 .8rem; font-style: italic; }
+    .doc .chapter-title { font-size: 1.25rem; margin: 1.6rem 0 .2rem; }
+    .doc .chapter-intro { color: #444; margin: 0 0 .8rem; font-style: italic; }
     .doc .section-title { font-size: 1.05rem; margin: 1.1rem 0 .4rem; }
+    .doc .section-text { color: #444; margin: 0 0 .5rem; }
     .doc table { width: 100%; border-collapse: collapse; margin: 0 0 1rem; }
     .doc td {
       border: 1px solid var(--line);
@@ -148,17 +149,18 @@
         color: #000;
       }
 
-      h1, p.hint, .profiles, .tree-head, #tree, .actions, .loading, pre#log, hr.sep, .preview-head {
+      h1, p.hint, .profiles, .locales, #controls, .actions, .loading, pre#log, hr.sep, .preview-head {
         display: none !important;
       }
 
       .doc .doc-title { font-size: 18pt; margin: 0 0 10pt; }
-      .doc .part-title { font-size: 14pt; margin: 0 0 4pt; }
+      .doc .chapter-title { font-size: 14pt; margin: 0 0 4pt; }
       .doc .section-title { font-size: 12pt; margin: 10pt 0 4pt; break-after: avoid; }
-      .doc .part-intro { font-size: 10pt; margin: 0 0 8pt; }
+      .doc .section-text { font-size: 10pt; margin: 0 0 6pt; }
+      .doc .chapter-intro { font-size: 10pt; margin: 0 0 8pt; }
       .doc .item { break-inside: avoid; page-break-inside: avoid; }
-      .doc .part { break-before: page; page-break-before: always; }
-      .doc .part:first-child { break-before: auto; page-break-before: auto; }
+      .doc .chapter { break-before: page; page-break-before: always; }
+      .doc .chapter:first-child { break-before: auto; page-break-before: auto; }
       .doc table { font-size: 9pt; }
       .doc td { border: .5pt solid #666; padding: 3pt 4pt; }
       .doc td.title { background: #eee; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -170,19 +172,12 @@
   <h1>Leitfaden Einrad-Freestyle Events</h1>
   <p class="hint">Auswahl treffen und als <code>.tex</code>, als PDF oder als Web-Ansicht ausgeben.</p>
 
-  <div class="profiles">
-    <label for="profile">Profil:</label>
-    <select id="profile"><option value="">– frei wählen –</option></select>
-    <span id="profile-desc" class="profile-desc"></span>
+  <div class="locales">
+    <label for="locale">Sprache:</label>
+    <select id="locale"></select>
   </div>
 
-  <div class="tree-head">
-    <strong>Auswahl</strong>
-    <button type="button" id="all" class="mini">Alles</button>
-    <button type="button" id="none" class="mini">Keine</button>
-    <span id="count" class="count"></span>
-  </div>
-  <div id="tree"></div>
+  <div id="controls"></div>
 
   <div class="actions">
     <button id="btn-tex">.tex herunterladen</button>
