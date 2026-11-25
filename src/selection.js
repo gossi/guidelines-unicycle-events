@@ -1,4 +1,4 @@
-import { countItems } from './meta.js';
+import { countItems, mdToPlain } from './meta.js';
 
 export function createSelection(options) {
   const { data, profiles, treeEl, profileEl, descEl, countEl, allBtn, noneBtn, onChange } = options;
@@ -97,7 +97,7 @@ export function createSelection(options) {
 
     updatePartStates();
     profileEl.value = id;
-    updateDesc(profile.description || '');
+    updateDesc(mdToPlain(profile.description || ''));
     sync();
   }
 

@@ -1,6 +1,6 @@
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import vfs from 'pdfmake/build/vfs_fonts.js';
-import { fmtMeta } from './meta.js';
+import { fmtMeta, mdToPlain } from './meta.js';
 
 pdfMake.addVirtualFileSystem(vfs);
 
@@ -27,11 +27,11 @@ function itemTable(item) {
     [{
       stack: [
         { text: 'Kurzbeschreibung', bold: true, margin: [0, 0, 0, 2] },
-        { text: item.description || ' ', fontSize: 9 },
+        { text: mdToPlain(item.description) || ' ', fontSize: 9 },
       ],
       colSpan: 2,
     }, {}],
-    [cellList('Do:', item.do), cellList('Do NOT:', item['do-not'])],
+    [cellList('Do:', item.do), cellList('Do NOT:', item.dont)],
     [{
       stack: [
         { text: 'Beispiele:', bold: true, margin: [0, 0, 0, 2] },
@@ -63,7 +63,7 @@ export function buildDocDefinition(doc) {
   const content = [];
   doc.parts.forEach(function (part) {
     content.push({ text: part.title, style: 'part' });
-    if (part.intro) content.push({ text: part.intro, style: 'intro' });
+    if (part.intro) content.push({ text: mdToPlain(part.intro), style: 'intro' });
     part.sections.forEach(function (section) {
       content.push({ text: section.title, style: 'section' });
       section.items.forEach(function (item) {

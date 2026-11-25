@@ -45,14 +45,14 @@
       overflow: auto;
     }
 
-    .profiles {
+    .profiles, .locales {
       display: flex;
       align-items: center;
       gap: .5rem;
       flex-wrap: wrap;
       margin: .8rem 0 .2rem;
     }
-    .profiles select {
+    .profiles select, .locales select {
       font-size: 1rem;
       padding: .35rem .5rem;
       border-radius: 6px;
@@ -148,7 +148,7 @@
         color: #000;
       }
 
-      h1, p.hint, .profiles, .tree-head, #tree, .actions, .loading, pre#log, hr.sep, .preview-head {
+      h1, p.hint, .profiles, .locales, #controls, .actions, .loading, pre#log, hr.sep, .preview-head {
         display: none !important;
       }
 
@@ -170,19 +170,12 @@
   <h1>Leitfaden Einrad-Freestyle Events</h1>
   <p class="hint">Auswahl treffen und als <code>.tex</code>, als PDF oder als Web-Ansicht ausgeben.</p>
 
-  <div class="profiles">
-    <label for="profile">Profil:</label>
-    <select id="profile"><option value="">– frei wählen –</option></select>
-    <span id="profile-desc" class="profile-desc"></span>
+  <div class="locales">
+    <label for="locale">Sprache:</label>
+    <select id="locale"></select>
   </div>
 
-  <div class="tree-head">
-    <strong>Auswahl</strong>
-    <button type="button" id="all" class="mini">Alles</button>
-    <button type="button" id="none" class="mini">Keine</button>
-    <span id="count" class="count"></span>
-  </div>
-  <div id="tree"></div>
+  <div id="controls"></div>
 
   <div class="actions">
     <button id="btn-tex">.tex herunterladen</button>
