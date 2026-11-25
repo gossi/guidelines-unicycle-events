@@ -4,9 +4,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview",
-    "validate:cms": "node scripts/validate-cms-config.mjs",
-    "migrate:content": "node scripts/migrate-content.mjs"
+    "preview": "vite preview"
   },
   "dependencies": {
     "js-yaml": "^5.5.0",
