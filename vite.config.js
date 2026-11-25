@@ -41,10 +41,36 @@ function inlineEntryScript() {
   };
 }
 
+// Vite's SPA fallback rewrites extensionless requests like /admin to the root
+// index.html before the public folder is consulted, which hides the CMS admin
+// in dev and preview. Point both spellings at the real file. Cloudflare Pages
+// serves directory indexes natively, so this only affects local servers.
+function adminRedirect() {
+  return {
+    name: 'admin-redirect',
+    configureServer(server) {
+      server.middlewares.use(redirectAdmin);
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use(redirectAdmin);
+    },
+  };
+}
+
+function redirectAdmin(req, res, next) {
+  const path = req.url.split('?')[0].replace(/\/$/, '') || '/';
+  if (path === '/admin') {
+    res.writeHead(302, { Location: '/admin/index.html' });
+    res.end();
+    return;
+  }
+  next();
+}
+
 export default defineConfig({
   base: './',
   build: {
     modulePreload: false,
   },
-  plugins: [inlineEntryScript()],
+  plugins: [inlineEntryScript(), adminRedirect()],
 });
