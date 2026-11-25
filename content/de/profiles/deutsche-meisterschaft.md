@@ -6,6 +6,7 @@ chapters:
   - eventbetrieb
   - controlling
   - querschnitt
+sections: []
 ---
 
 Wettkampf auf Bundesebene – vollständiger Leitfaden, alle Bereiche

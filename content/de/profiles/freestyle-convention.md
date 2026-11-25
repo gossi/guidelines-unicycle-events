@@ -4,14 +4,14 @@ order: 3
 chapters:
   - controlling
 sections:
-  - verpflegung
-  - sicherheit
-  - pr
-  - fotos
-  - internetzugang
-  - workshops
-  - personal
-  - rechtliches
+  - eventbetrieb/verpflegung
+  - eventbetrieb/sicherheit
+  - eventbetrieb/pr
+  - eventbetrieb/fotos
+  - eventbetrieb/internetzugang
+  - querschnitt/workshops
+  - querschnitt/personal
+  - querschnitt/rechtliches
 ---
 
 Convention ohne Wettkampf – Workshops, PR und Community

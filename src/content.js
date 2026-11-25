@@ -2,25 +2,31 @@ import { load } from 'js-yaml';
 
 // Assembles the per-file content model back into the document shape the app
 // consumes. Input is a map of repo path to file text, which lets this module
-// run both in the browser (via import.meta.glob) and in node (migration check).
+// run both in the browser (via import.meta.glob) and in node (checks).
 //
-// Expected layout, one folder per locale:
-//   content/<locale>/meta.yaml           singleton title/version/glossary
-//   content/<locale>/chapters/<id>.md    frontmatter + intro as body
-//   content/<locale>/sections/<id>.md    frontmatter + optional text as body
-//   content/<locale>/items/<id>.md       frontmatter + description as body
-//   content/<locale>/profiles/<id>.md    frontmatter + description as body
+// Layout: one tree per locale under document/, a single nested collection
+// (subfolders: false), so every entry is a plain <name>.md file and folder
+// depth is the level. The kind field only labels the level for the profile
+// relation filters; parsing keys off depth.
+//   content/<locale>/document/<chapter>.md                 chapter
+//   content/<locale>/document/<chapter>/<section>.md       section
+//   content/<locale>/document/<chapter>/<section>/<id>.md  item
+//   content/<locale>/document/meta.yaml                    doc title/version/glossary
+//   content/<locale>/profiles/<id>.md                      profile
 //
-// Translated fields live per locale. Structural fields (relations, order,
-// phase, level) are duplicated into every locale file by Sveltia. Missing
-// locale files or empty fields fall back to the fallback locale, so partial
-// translations still render.
+// Entries are keyed by their path below document/, matching Sveltia's path
+// slugs, so ids may repeat across parents. Translated fields live per locale.
+// Structural fields (order, phase, level, profile relations) are duplicated
+// into every locale file by Sveltia. Missing locale files or empty fields fall
+// back to the fallback locale, so partial translations render.
 
-const FILE_RE = /^content\/([^/]+)\/(meta\.yaml|(?:chapters|sections|items|profiles)\/([^/]+)\.(md|yaml))$/;
+const DOC_RE = /^content\/([^/]+)\/document\/(.+)\.md$/;
+const META_RE = /^content\/([^/]+)\/document\/meta\.yaml$/;
+const PROFILE_RE = /^content\/([^/]+)\/profiles\/([^/]+)\.md$/;
 
 export function createContentSource(files, options) {
   const fallbackLocale = (options && options.fallbackLocale) || 'de';
-  const entries = parseAll(files); // locale -> type -> id -> entry
+  const entries = parseAll(files); // locale -> type -> key -> entry
 
   const locales = Object.keys(entries).sort();
 
@@ -40,31 +46,50 @@ export function createContentSource(files, options) {
 
 function parseAll(files) {
   const entries = {};
-  for (const path of Object.keys(files)) {
-    const parsed = FILE_RE.exec(path);
-    if (!parsed) continue;
-    const [, locale, kind, slugOrNone, ext] = parsed;
+  const put = function (locale, type, key, entry) {
     if (!entries[locale]) entries[locale] = {};
     const byType = entries[locale];
+    if (!byType[type]) byType[type] = {};
+    byType[type][key] = entry;
+  };
 
+  for (const path of Object.keys(files)) {
     const text = files[path];
-    if (kind === 'meta.yaml') {
-      byType.meta = load(text) || {};
+
+    let m = DOC_RE.exec(path);
+    if (m) {
+      const [, locale, rest] = m;
+      const segments = rest.split('/');
+      const entry = parseMarkdown(text, segments[segments.length - 1]);
+      if (segments.length === 1) {
+        put(locale, 'chapters', entry.id, entry);
+      } else if (segments.length === 2) {
+        entry.chapter = segments[0];
+        put(locale, 'sections', rest, entry);
+      } else if (segments.length === 3) {
+        entry.chapter = segments[0];
+        entry.section = segments[1];
+        put(locale, 'items', rest, entry);
+      }
+      // Deeper files are not part of the model
       continue;
     }
 
-    const type = kind.split('/')[0];
-    const id = slugOrNone;
-    if (!byType[type]) byType[type] = {};
-    byType[type][id] = ext === 'md' ? parseMarkdown(text, id) : Object.assign(parseYamlDoc(text, id), { id: id });
+    m = META_RE.exec(path);
+    if (m) {
+      const [, locale] = m;
+      if (!entries[locale]) entries[locale] = {};
+      entries[locale].meta = load(text) || {};
+      continue;
+    }
+
+    m = PROFILE_RE.exec(path);
+    if (m) {
+      const [, locale, id] = m;
+      put(locale, 'profiles', id, parseMarkdown(text, id));
+    }
   }
   return entries;
-}
-
-function parseYamlDoc(text, id) {
-  const doc = load(text) || {};
-  doc.id = id;
-  return doc;
 }
 
 // Minimal frontmatter reader. Sveltia writes "---" delimited YAML frontmatter
@@ -131,33 +156,35 @@ function sortedIds(byId) {
 function buildDoc(set) {
   const meta = set.meta || {};
   const sections = set.sections || {};
+  const items = set.items || {};
 
   const chapters = sortedIds(set.chapters || {}).map(function (chapterId) {
     const chapter = set.chapters[chapterId];
     const chapterSections = Object.keys(sections)
-      .filter(function (id) {
-        return sections[id].chapter === chapterId;
+      .filter(function (key) {
+        // Direct children of this chapter: "<chapter>/<section>"
+        return sections[key].chapter === chapterId && key.split('/').length === 2;
       })
       .sort(function (a, b) {
         return orderValue(sections[a]) - orderValue(sections[b]) || a.localeCompare(b);
       })
-      .map(function (sectionId) {
-        const section = sections[sectionId];
-        const items = Object.keys(set.items || {})
-          .filter(function (id) {
-            return set.items[id].section === sectionId;
+      .map(function (sectionKey) {
+        const section = sections[sectionKey];
+        const sectionItems = Object.keys(items)
+          .filter(function (key) {
+            return key.slice(0, key.lastIndexOf('/')) === sectionKey;
           })
           .sort(function (a, b) {
-            return orderValue(set.items[a]) - orderValue(set.items[b]) || a.localeCompare(b);
+            return orderValue(items[a]) - orderValue(items[b]) || a.localeCompare(b);
           })
-          .map(function (itemId) {
-            return buildItem(set.items[itemId]);
+          .map(function (itemKey) {
+            return buildItem(items[itemKey]);
           });
         return {
           id: section.id,
           title: section.title,
           text: (section._body || '').trim(),
-          items: items,
+          items: sectionItems,
         };
       });
     return {
@@ -214,7 +241,6 @@ function stringList(list) {
 }
 
 function buildProfiles(set) {
-  const sections = set.sections || {};
   return sortedIds(set.profiles || {}).map(function (id) {
     const profile = set.profiles[id];
     return {
@@ -223,10 +249,8 @@ function buildProfiles(set) {
       description: profile._body || '',
       selection: {
         chapters: (profile.chapters || []).slice(),
-        sections: (profile.sections || []).map(function (sectionId) {
-          const section = sections[sectionId];
-          return section ? section.chapter + '/' + sectionId : sectionId;
-        }),
+        // Stored as relation path slugs, already in "chapter/section" form
+        sections: (profile.sections || []).slice(),
       },
     };
   });
