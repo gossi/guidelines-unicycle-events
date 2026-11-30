@@ -1,0 +1,4 @@
+# The only variable of Sveltia CMS Additions. Generate it with `openssl rand -base64 32`
+# and keep it in a password manager. Don't write the real value in this file or in a
+# `.dev.vars`. In production it is stored as a Worker secret in the Cloudflare dashboard.
+ADMIN_SECRET=
