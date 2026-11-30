@@ -20,9 +20,11 @@ backend:
   squash_merges: true
   # Deploy-preview detection for the Cloudflare Pages check runs.
   preview_context: Cloudflare Pages
-  # Set after deploying the sveltia-cms-auth Worker for GitHub OAuth sign-in.
-  # Editors using a personal access token work without it.
-  # base_url: sveltia-cms-auth.<account>.workers.dev
+  # Sign-in goes through Sveltia CMS Additions, the Worker deployed from
+  # manage/. Editors get accounts with roles there and never need a GitHub
+  # account or token.
+  auth_type: additions
+  base_url: https://unicycle-events-guidelines.gossi.workers.dev
 
 # Drafts live on cms/* branches with a pull request each. Nothing reaches
 # main until publish merges it.
