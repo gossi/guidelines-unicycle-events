@@ -30,8 +30,8 @@ backend:
 # main until publish merges it.
 publish_mode: editorial_workflow
 
-# Adjust to the actual Pages production URL after the first deploy.
-site_url: https://guidelines-unicycle-events.pages.dev
+# Production Pages URL, also the base for deploy-preview links the CMS shows.
+site_url: https://unicycle-events-guidelines.pages.dev
 
 media_folder: /public/media
 public_folder: /media
