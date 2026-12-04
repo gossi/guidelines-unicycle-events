@@ -1,17 +1,24 @@
 # yaml-language-server: $schema=https://unpkg.com/@sveltia/cms/schema/sveltia-cms.json
 #
 # Content model for the Einrad-Freestyle guideline.
-# One entry per file, one folder per locale (content/de, content/en).
+# One entry per file, one folder per locale (content/de). More locales can be
+# added to i18n.locales later.
 # A single nested collection holds all three levels; folder position IS the
 # hierarchy, entries are plain <name>.md files:
 #   document/<chapter>.md
 #   document/<chapter>/<section>.md
 #   document/<chapter>/<section>/<item>.md
 # The kind field states the level and drives the profile relation filters.
-# Sveltia has no conditional field display, so the item-only fields stay
-# visible (and empty) on chapters and sections. Keep names stable; they ARE
-# the ids. Structural fields are i18n: duplicate so every locale file carries
-# the same values. The app falls back to de for fields a locale leaves empty.
+# Sveltia has no conditional field display, so the item-only fields (Personal,
+# Material, Do, Do NOT, Beispiele) are edited as one group (item_fields) via a
+# custom field type (field-types.js) and unpacked to flat top-level keys by a
+# custom file format (document-format.js). Both use only public Sveltia APIs,
+# and Sveltia plus js-yaml are served from node_modules by the adminVendor
+# plugin in vite.config.js, so the admin loads no scripts from a CDN. On disk
+# there is no wrapper.
+# Keep names stable; they ARE the ids. Structural fields are i18n: duplicate so
+# every locale file carries the same values. The app falls back to de for
+# fields a locale leaves empty.
 
 backend:
   name: github
@@ -26,9 +33,12 @@ backend:
   auth_type: additions
   base_url: https://unicycle-events-guidelines.gossi.workers.dev
 
-# Drafts live on cms/* branches with a pull request each. Nothing reaches
-# main until publish merges it.
-publish_mode: editorial_workflow
+# Each save commits to its own cms/* branch and opens a draft pull request,
+# with a Cloudflare Pages deploy preview built from it. Nothing reaches main
+# until Publish merges the PR. No review stages (that would be
+# editorial_workflow); direct_publish stays off so every change goes through a
+# PR.
+publish_mode: preview
 
 # Production Pages URL, also the base for deploy-preview links the CMS shows.
 site_url: https://unicycle-events-guidelines.pages.dev
@@ -38,7 +48,7 @@ public_folder: /media
 
 i18n:
   structure: multiple_folders
-  locales: [de, en]
+  locales: [de]
 
 collections:
   - name: document
@@ -47,7 +57,10 @@ collections:
     icon: category
     folder: content/{{locale}}/document
     extension: md
-    format: frontmatter
+    # Custom format (public/admin/field-types.js): packs the five item keys
+    # into the item_fields group for the form and spreads them back on save,
+    # so the frontmatter on disk stays flat.
+    format: document-md
     i18n: true
     nested: { depth: 3, subfolders: false }
     meta: { path: {} }
@@ -83,11 +96,10 @@ collections:
         fields:
           - { label: Ebene, name: level, widget: select, options: [state, regional, national] }
           - { label: Anforderung, name: requirement, widget: select, options: [required, recommended] }
-      - { label: Personal, name: personal, widget: list, label_singular: Person, required: false, i18n: true }
-      - { label: Material, name: material, widget: list, label_singular: Material, required: false, i18n: true }
-      - { label: Do, name: do, widget: list, label_singular: Punkt, required: false, i18n: true }
-      - { label: Do NOT, name: dont, widget: list, label_singular: Punkt, required: false, i18n: true }
-      - { label: Beispiele, name: examples, widget: list, label_singular: Beispiel, required: false, i18n: true }
+      # Custom widget (public/admin/field-types.js): one kind-gated group
+      # control for the five item-only lists. The document-md format unpacks
+      # it into top-level frontmatter keys on save.
+      - { label: Arbeitspaket-Angaben, name: item_fields, widget: item-details, required: false, i18n: true }
 
   - name: profiles
     label: Profile
