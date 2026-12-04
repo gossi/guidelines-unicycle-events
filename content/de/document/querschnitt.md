@@ -6,4 +6,4 @@ phase: []
 level: []
 ---
 
-Die Überschrift braucht eine Überarbeitung
+Die Überschrift braucht eine Überarbeitung.
