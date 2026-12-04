@@ -4,12 +4,16 @@
     <meta charset="utf-8" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' blob: data:; media-src blob:; frame-src blob:; script-src 'self' https://unpkg.com; connect-src 'self' blob: data: https://unpkg.com https://api.github.com https://api.cloudflare.com https://unicycle-events-guidelines.gossi.workers.dev wss://unicycle-events-guidelines.gossi.workers.dev; manifest-src blob:;"
+      content="style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' blob: data:; media-src blob:; frame-src blob:; script-src 'self'; connect-src 'self' blob: data: https://unpkg.com https://api.github.com https://api.cloudflare.com https://unicycle-events-guidelines.gossi.workers.dev wss://unicycle-events-guidelines.gossi.workers.dev; manifest-src blob:;"
     />
     <meta name="robots" content="noindex" />
     <title>Sveltia CMS – Leitfaden</title>
   </head>
   <body>
-    <script src="https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js"></script>
+    <!-- Sveltia and js-yaml are served from node_modules by the adminVendor
+         plugin in vite.config.js. field-types.js registers the custom field
+         type and file format, then initializes the CMS. unpkg stays only in
+         connect-src, for Sveltia's optional config schema validation fetch. -->
+    <script type="module" src="./field-types.js"></script>
   </body>
 </html>

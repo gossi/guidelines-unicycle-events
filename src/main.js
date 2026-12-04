@@ -65,6 +65,12 @@ function mount(locale) {
 }
 
 function initLocales() {
+  // With a single locale the selector is noise; it returns when more
+  // locales exist.
+  if (content.locales.length < 2) {
+    document.querySelector('.locales').hidden = true;
+    return;
+  }
   const saved = localStorage.getItem('locale');
   for (const locale of content.locales) {
     const option = document.createElement('option');
