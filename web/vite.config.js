@@ -83,14 +83,31 @@ function redirectAdmin(req, res, next) {
 // from the installed packages, and copies them into dist/admin at build time.
 // Versions are then pinned by package.json and the same js-yaml copy feeds
 // src/content.js, so the CMS form logic cannot drift from the app parser.
+// The plugin also rewrites Sveltia's JSON locale imports into local JS modules
+// (see rewriteLocaleImports), without which the unbundled admin cannot load any
+// UI translation and toasts "Couldn't load the ... translation".
 const nodeRequire = createRequire(import.meta.url);
 const sveltiaNpmDir = dirname(nodeRequire.resolve('@sveltia/cms')); // .../npm/index.js
+const sveltiaLocalesDir = resolve(sveltiaNpmDir, '..', 'locales');
 const jsYamlEsm = resolve(
   dirname(nodeRequire.resolve('js-yaml/package.json')),
   'dist/browser/js-yaml.esm.min.mjs',
 );
 const SVELTIA_PREFIX = '/admin/sveltia/';
+const LOCALES_PREFIX = '/admin/locales/';
 const JS_YAML_ASSET = 'js-yaml.mjs';
+
+// Sveltia's npm build loads its UI translations through
+// `import(`../locales/<locale>.json`)`, which relies on a bundler turning the
+// JSON into an ES module. The admin page is served unbundled, so the plugin
+// rewrites those specifiers to `<locale>.js` and ships each one as a module
+// that re-exports the package's JSON.
+const localeModuleSource = (name) =>
+  'export default ' + readFileSync(resolve(sveltiaLocalesDir, name + '.json'), 'utf8') + ';\n';
+
+function rewriteLocaleImports(source) {
+  return source.replaceAll(/(\.\.\/locales\/[\w-]+)\.json/g, '$1.js');
+}
 
 function adminVendor() {
   let outDir = '';
@@ -111,6 +128,15 @@ function adminVendor() {
       // admin page no matter the copy order. Source maps are left behind.
       const target = resolve(outDir, 'admin');
       const copied = copyTreeWithoutMaps(sveltiaNpmDir, resolve(target, 'sveltia'));
+      const indexFile = resolve(target, 'sveltia', 'index.js');
+      writeFileSync(indexFile, rewriteLocaleImports(readFileSync(indexFile, 'utf8')));
+      const localesTarget = resolve(target, 'locales');
+      mkdirSync(localesTarget, { recursive: true });
+      for (const name of readdirSync(sveltiaLocalesDir)) {
+        if (!name.endsWith('.json')) continue;
+        const locale = name.slice(0, -'.json'.length);
+        writeFileSync(resolve(localesTarget, locale + '.js'), localeModuleSource(locale));
+      }
       copyFileSync(jsYamlEsm, resolve(target, JS_YAML_ASSET));
       return copied;
     },
@@ -141,7 +167,20 @@ function serveAdminVendor(req, res, next) {
       return;
     }
     res.setHeader('Content-Type', 'text/javascript; charset=utf-8');
-    res.end(readFileSync(file));
+    res.end(rel === 'index.js' ? rewriteLocaleImports(readFileSync(file, 'utf8')) : readFileSync(file));
+    return;
+  }
+
+  // Rewritten Sveltia locale imports land here (see rewriteLocaleImports).
+  if (path.startsWith(LOCALES_PREFIX) && path.endsWith('.js')) {
+    const locale = path.slice(LOCALES_PREFIX.length, -'.js'.length);
+    if (!/^[\w-]+$/.test(locale) || !existsSync(resolve(sveltiaLocalesDir, locale + '.json'))) {
+      res.statusCode = 404;
+      res.end();
+      return;
+    }
+    res.setHeader('Content-Type', 'text/javascript; charset=utf-8');
+    res.end(localeModuleSource(locale));
     return;
   }
 
