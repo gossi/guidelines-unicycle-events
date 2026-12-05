@@ -43,7 +43,7 @@ publish_mode: preview
 # Production Pages URL, also the base for deploy-preview links the CMS shows.
 site_url: https://unicycle-events-guidelines.pages.dev
 
-media_folder: /public/media
+media_folder: /web/public/media
 public_folder: /media
 
 i18n:

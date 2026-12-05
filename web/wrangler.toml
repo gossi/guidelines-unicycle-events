@@ -1,5 +1,7 @@
 # Cloudflare Pages project config. Pages reads this file at build time and it is
 # the source of truth for the output directory, so the dashboard field stays empty.
+# The Pages project's root directory must point at this `web/` folder, the same way
+# the Workers Builds root directory points at `manage/`.
 # Key names differ from Workers on purpose: pages_build_output_dir marks a Pages
 # project. The Additions Worker has its own file in manage/.
 name = "unicycle-events-guidelines"
