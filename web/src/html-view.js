@@ -1,4 +1,4 @@
-import { fmtMeta, escHtml, mdToHtml } from './meta.js';
+import { fmtMeta, formatAuthors, mdToHtml, escHtml } from './meta.js';
 
 function list(values) {
   if (!values || !values.length) return '';
@@ -26,6 +26,12 @@ function renderItem(item) {
 
 export function renderDoc(doc, container) {
   let html = '<h1 class="doc-title">' + escHtml(doc.title) + '</h1>';
+  if (doc.authors && doc.authors.length) {
+    html += '<p class="doc-authors">' + escHtml(formatAuthors(doc.authors)) + '</p>';
+  }
+  if (doc.abstract) {
+    html += '<div class="doc-abstract">' + mdToHtml(doc.abstract) + '</div>';
+  }
 
   doc.chapters.forEach(function (chapter, chapterIndex) {
     html += '<section class="chapter">';
@@ -47,10 +53,6 @@ export function renderDoc(doc, container) {
     html += '</section>';
   });
 
-  if (doc.glossary && doc.glossary.length) {
-    html += '<section class="chapter"><h2 class="chapter-title" id="glossar">Glossar</h2>' + list(doc.glossary) + '</section>';
-  }
-
   container.innerHTML = html;
 }
 
@@ -67,10 +69,6 @@ export function renderToc(doc, container) {
         escHtml((chapterIndex + 1) + '.' + (sectionIndex + 1) + ' ' + section.title) + '</a>';
     });
   });
-
-  if (doc.glossary && doc.glossary.length) {
-    html += '<a class="toc-chapter" href="#glossar">Glossar</a>';
-  }
 
   container.innerHTML = html;
   container.hidden = !doc.chapters.length;

@@ -43,6 +43,16 @@ export function fmtMeta(item) {
   return parts.join(' · ');
 }
 
+// Authors are { givenName, familyName } objects, already sorted by family
+// name in the content model. Display joins both parts with a space.
+export function formatAuthor(author) {
+  return [author.givenName, author.familyName].filter(Boolean).join(' ');
+}
+
+export function formatAuthors(authors) {
+  return (authors || []).map(formatAuthor).join(', ');
+}
+
 // Counts work packages across all chapters and sections.
 export function countItems(doc) {
   return doc.chapters.reduce(function (total, chapter) {

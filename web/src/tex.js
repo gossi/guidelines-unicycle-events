@@ -1,4 +1,4 @@
-import { fmtMeta, mdToPlain } from './meta.js';
+import { fmtMeta, formatAuthor, mdToPlain } from './meta.js';
 
 export function escTex(value) {
   const replacements = {
@@ -77,10 +77,17 @@ export function generateLatex(doc) {
   lines.push('\\newlength{\\wA}');
   lines.push('\\newlength{\\wB}');
   lines.push('\\title{' + escTex(doc.title) + '}');
-  lines.push('\\author{}');
+  lines.push('\\author{' + (doc.authors || []).map(function (author) {
+    return escTex(formatAuthor(author));
+  }).join(' \\and ') + '}');
   lines.push('\\date{}');
   lines.push('\\begin{document}');
   lines.push('\\maketitle');
+  if (doc.abstract) {
+    lines.push('\\begin{abstract}');
+    lines.push(escTex(mdToPlain(doc.abstract)));
+    lines.push('\\end{abstract}');
+  }
   lines.push('\\tableofcontents');
   lines.push('\\newpage');
 
@@ -95,16 +102,6 @@ export function generateLatex(doc) {
       });
     });
   });
-
-  if (doc.glossary && doc.glossary.length) {
-    lines.push('\\section*{Glossar}');
-    lines.push('\\addcontentsline{toc}{section}{Glossar}');
-    lines.push('\\begin{itemize}');
-    doc.glossary.forEach(function (entry) {
-      lines.push('\\item ' + escTex(entry));
-    });
-    lines.push('\\end{itemize}');
-  }
 
   lines.push('\\end{document}');
   return lines.join('\n');

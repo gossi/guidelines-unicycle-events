@@ -1,6 +1,6 @@
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import vfs from 'pdfmake/build/vfs_fonts.js';
-import { fmtMeta, mdToPlain } from './meta.js';
+import { fmtMeta, formatAuthors, mdToPlain } from './meta.js';
 
 pdfMake.addVirtualFileSystem(vfs);
 
@@ -61,6 +61,13 @@ function itemTable(item) {
 
 export function buildDocDefinition(doc) {
   const content = [];
+  content.push({ text: doc.title, style: 'docTitle' });
+  if (doc.authors && doc.authors.length) {
+    content.push({ text: formatAuthors(doc.authors), style: 'docAuthors' });
+  }
+  if (doc.abstract) {
+    content.push({ text: mdToPlain(doc.abstract), style: 'docAbstract' });
+  }
   doc.chapters.forEach(function (chapter) {
     content.push({ text: chapter.title, style: 'chapter' });
     if (chapter.intro) content.push({ text: mdToPlain(chapter.intro), style: 'intro' });
@@ -73,15 +80,13 @@ export function buildDocDefinition(doc) {
     });
   });
 
-  if (doc.glossary && doc.glossary.length) {
-    content.push({ text: 'Glossar', style: 'chapter' });
-    content.push({ ul: doc.glossary.map(function (entry) { return { text: entry }; }) });
-  }
-
   return {
     content,
     defaultStyle: { fontSize: 9.5 },
     styles: {
+      docTitle: { fontSize: 20, bold: true, margin: [0, 0, 0, 4] },
+      docAuthors: { fontSize: 11, color: '#555555', margin: [0, 0, 0, 10] },
+      docAbstract: { italics: true, margin: [0, 0, 0, 14] },
       chapter: { fontSize: 15, bold: true, margin: [0, 16, 0, 4] },
       section: { fontSize: 12, bold: true, margin: [0, 10, 0, 4] },
       intro: { italics: true, margin: [0, 0, 0, 6] },

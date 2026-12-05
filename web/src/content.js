@@ -11,7 +11,7 @@ import { load } from 'js-yaml';
 //   content/<locale>/document/<chapter>.md                 chapter
 //   content/<locale>/document/<chapter>/<section>.md       section
 //   content/<locale>/document/<chapter>/<section>/<id>.md  item
-//   content/<locale>/document/meta.yaml                    doc title/version/glossary
+//   content/<locale>/document/meta.yaml                    doc title/authors/abstract
 //   content/<locale>/profiles/<id>.md                      profile
 //
 // Entries are keyed by their path below document/, matching Sveltia's path
@@ -197,12 +197,10 @@ function buildDoc(set) {
 
   const doc = {
     title: meta.title || '',
-    version: meta.version || '',
+    authors: authorList(meta.authors),
+    abstract: meta.abstract || '',
     chapters: chapters,
   };
-  if (Array.isArray(meta.glossary) && meta.glossary.length) {
-    doc.glossary = meta.glossary;
-  }
   return doc;
 }
 
@@ -228,6 +226,22 @@ function levelMap(list) {
     if (pair && pair.level) map[pair.level] = pair.requirement || 'required';
   });
   return map;
+}
+
+// Stored as [{ givenName, familyName }], consumed sorted by family name.
+function authorList(list) {
+  return (list || [])
+    .map(function (entry) {
+      if (!entry || typeof entry !== 'object') return null;
+      return {
+        givenName: String(entry.givenName || '').trim(),
+        familyName: String(entry.familyName || '').trim(),
+      };
+    })
+    .filter(function (author) { return author !== null && (author.givenName || author.familyName); })
+    .sort(function (a, b) {
+      return a.familyName.localeCompare(b.familyName) || a.givenName.localeCompare(b.givenName);
+    });
 }
 
 // A list field keeps either plain strings or single-subfield objects.
