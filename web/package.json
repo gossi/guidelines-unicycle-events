@@ -1,0 +1,19 @@
+{
+  "name": "guidelines-unicycle-events",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@sveltia/cms": "catalog:frontend",
+    "js-yaml": "catalog:frontend",
+    "marked": "catalog:frontend",
+    "pdfmake": "catalog:frontend"
+  },
+  "devDependencies": {
+    "ajv": "catalog:tooling",
+    "vite": "catalog:build"
+  }
+}

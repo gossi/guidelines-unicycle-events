@@ -10,10 +10,9 @@
     "dev": "wrangler dev"
   },
   "dependencies": {
-    "@sveltia/cms-additions": "1.0.2"
+    "@sveltia/cms-additions": "catalog:backend"
   },
   "devDependencies": {
-    "wrangler": "4.169.1"
-  },
-  "packageManager": "pnpm@12.18.0"
+    "wrangler": "catalog:deploy"
+  }
 }

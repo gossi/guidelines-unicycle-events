@@ -1,0 +1,40 @@
+# Monorepo: web/ is the site (Vite app + Sveltia admin, deployed to Cloudflare
+# Pages), manage/ is the Sveltia CMS Additions Worker on Cloudflare Workers.
+packages:
+  - web
+  - manage
+
+# Dependencies are grouped by purpose, not by dependencies/devDependencies,
+# after https://antfu.me/posts/categorize-deps. The package.json files
+# reference these with catalog:<name>, so the category is part of every
+# dependency declaration and upgrades show up as one reviewed diff here.
+catalogs:
+  # code that runs in the browser and gets bundled into the site
+  frontend:
+    "@sveltia/cms": ^5.5.0
+    js-yaml: ^5.5.0
+    marked: ^18.4.0
+    pdfmake: ^0.3.16
+  # code that runs in the Cloudflare Worker
+  backend:
+    "@sveltia/cms-additions": 1.3.0
+  # bundler and dev server
+  build:
+    vite: 8.4.1
+  # deploy tooling
+  deploy:
+    wrangler: 4.171.0
+  # editor/schema validation tooling, not shipped
+  tooling:
+    ajv: ^8.20.0
+
+# Skip the postinstall scripts of these transitive deps (was in manage's own
+# workspace file before the root workspace merged both packages).
+allowBuilds:
+  esbuild: false
+  workerd: false
+
+minimumReleaseAgeExclude:
+  - "@sveltia/cms-additions@1.3.0"
+  - "@sveltia/cms@5.5.0"
+  - pdfmake@0.3.16
