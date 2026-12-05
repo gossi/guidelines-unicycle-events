@@ -1,13 +1,13 @@
 import { countItems, mdToPlain } from './meta.js';
 
 export function createSelection(options) {
-  const { data, profiles, treeEl, profileEl, descEl, countEl, allBtn, noneBtn, onChange } = options;
+  const { data, profiles, treeEl, profileEl, descEl, countEl, allBtn, noneBtn, onChange, transform } = options;
 
   buildTree();
   initProfiles();
   sync();
 
-  return { applyProfile, selectedData, setAll };
+  return { applyProfile, selectedData, setAll, refresh: sync };
 
   function buildTree() {
     data.chapters.forEach(function (chapter, chapterIndex) {
@@ -148,7 +148,9 @@ export function createSelection(options) {
       }
     });
     if (data.glossary) result.glossary = data.glossary;
-    return result;
+    // transform is the external narrowing step (the phase filter); the count,
+    // the web edition, the TOC, and the downloads all see its output.
+    return transform ? transform(result) : result;
   }
 
   function sync() {

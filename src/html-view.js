@@ -29,13 +29,14 @@ export function renderDoc(doc, container) {
 
   doc.chapters.forEach(function (chapter, chapterIndex) {
     html += '<section class="chapter">';
-    html += '<h2 class="chapter-title">' + (chapterIndex + 1) + '. ' + escHtml(chapter.title) + '</h2>';
+    html += '<h2 class="chapter-title" id="kapitel-' + (chapterIndex + 1) + '">' +
+      (chapterIndex + 1) + '. ' + escHtml(chapter.title) + '</h2>';
     if (chapter.intro) html += '<div class="chapter-intro">' + mdToHtml(chapter.intro) + '</div>';
 
     chapter.sections.forEach(function (section, sectionIndex) {
       html += '<section class="section">';
-      html += '<h3 class="section-title">' + (chapterIndex + 1) + '.' + (sectionIndex + 1) + ' ' +
-        escHtml(section.title) + '</h3>';
+      html += '<h3 class="section-title" id="abschnitt-' + (chapterIndex + 1) + '-' + (sectionIndex + 1) + '">' +
+        (chapterIndex + 1) + '.' + (sectionIndex + 1) + ' ' + escHtml(section.title) + '</h3>';
       if (section.text) html += '<div class="section-text">' + mdToHtml(section.text) + '</div>';
       section.items.forEach(function (item) {
         html += renderItem(item);
@@ -47,12 +48,30 @@ export function renderDoc(doc, container) {
   });
 
   if (doc.glossary && doc.glossary.length) {
-    html += '<section class="chapter"><h2 class="chapter-title">Glossar</h2>' + list(doc.glossary) + '</section>';
+    html += '<section class="chapter"><h2 class="chapter-title" id="glossar">Glossar</h2>' + list(doc.glossary) + '</section>';
   }
 
   container.innerHTML = html;
 }
 
-export function printDoc() {
-  window.print();
+// The TOC links to the heading ids renderDoc assigns, using the same
+// selection-relative numbering. It rebuilds on every selection change.
+export function renderToc(doc, container) {
+  let html = '<div class="toc-title">Inhalt</div>';
+
+  doc.chapters.forEach(function (chapter, chapterIndex) {
+    html += '<a class="toc-chapter" href="#kapitel-' + (chapterIndex + 1) + '">' +
+      escHtml((chapterIndex + 1) + '. ' + chapter.title) + '</a>';
+    chapter.sections.forEach(function (section, sectionIndex) {
+      html += '<a class="toc-section" href="#abschnitt-' + (chapterIndex + 1) + '-' + (sectionIndex + 1) + '">' +
+        escHtml((chapterIndex + 1) + '.' + (sectionIndex + 1) + ' ' + section.title) + '</a>';
+    });
+  });
+
+  if (doc.glossary && doc.glossary.length) {
+    html += '<a class="toc-chapter" href="#glossar">Glossar</a>';
+  }
+
+  container.innerHTML = html;
+  container.hidden = !doc.chapters.length;
 }

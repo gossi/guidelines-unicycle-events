@@ -85,7 +85,7 @@ collections:
         widget: select
         multiple: true
         required: false
-        options: [vorbereitung, durchführung, nachbereitung]
+        options: [analyse, konzeption, vorbereitung, durchführung, nachbereitung]
         i18n: duplicate
       - label: Level
         name: level
