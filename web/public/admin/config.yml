@@ -139,13 +139,20 @@ collections:
     label: Metadaten
     files:
       - name: meta
-        label: Titel und Version
+        label: Titel, Autoren, Abstract
         icon: info
         i18n: true
         file: content/{{locale}}/document/meta.yaml
         format: yaml
         fields:
           - { label: Titel, name: title, widget: string, i18n: true }
-          - { label: Version, name: version, widget: string, i18n: duplicate }
-          - { label: Glossar, name: glossary, widget: list, label_singular: Eintrag, i18n: true }
+          - label: Autoren
+            name: authors
+            widget: list
+            label_singular: Person
+            i18n: duplicate
+            fields:
+              - { label: Vorname, name: givenName, widget: string, required: false }
+              - { label: Nachname, name: familyName, widget: string }
+          - { label: Abstract, name: abstract, widget: richtext, required: false, i18n: true }
 

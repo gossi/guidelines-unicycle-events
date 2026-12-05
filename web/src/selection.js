@@ -131,7 +131,7 @@ export function createSelection(options) {
   }
 
   function selectedData() {
-    const result = { title: data.title, version: data.version, chapters: [] };
+    const result = { title: data.title, authors: data.authors, abstract: data.abstract, chapters: [] };
     data.chapters.forEach(function (chapter) {
       const sections = chapter.sections.filter(function (section) {
         const box = treeEl.querySelector(
@@ -147,7 +147,6 @@ export function createSelection(options) {
         });
       }
     });
-    if (data.glossary) result.glossary = data.glossary;
     // transform is the external narrowing step (the phase filter); the count,
     // the web edition, the TOC, and the downloads all see its output.
     return transform ? transform(result) : result;

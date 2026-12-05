@@ -13,7 +13,7 @@ export const PHASES = [
 // chapters that end up without items. An empty phase keeps everything.
 export function filterByPhase(doc, phase) {
   if (!phase) return doc;
-  const result = { title: doc.title, version: doc.version, chapters: [] };
+  const result = { title: doc.title, authors: doc.authors, abstract: doc.abstract, chapters: [] };
   doc.chapters.forEach(function (chapter) {
     const sections = chapter.sections
       .map(function (section) {
@@ -25,7 +25,6 @@ export function filterByPhase(doc, phase) {
       .filter(function (section) { return section !== null; });
     if (sections.length) result.chapters.push(Object.assign({}, chapter, { sections: sections }));
   });
-  if (doc.glossary) result.glossary = doc.glossary;
   return result;
 }
 

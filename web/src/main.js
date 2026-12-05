@@ -17,13 +17,19 @@ const btnPdf = document.getElementById('btn-pdf');
 const locale = content.locales[0] || 'de';
 document.documentElement.lang = locale;
 
+// The document title from the content metadata drives the browser tab title
+// and the sidebar heading.
+const doc = content.getDoc(locale);
+document.title = doc.title;
+document.getElementById('app-title').textContent = doc.title;
+
 let activePhase = '';
 
 // The selection is the single source of truth. The phase filter runs inside it
 // (as transform), so the count, web edition, TOC, and downloads all reflect the
 // active phase. Toggling a chip just changes the state and re-runs sync().
 const selection = createSelection({
-  data: content.getDoc(locale),
+  data: doc,
   profiles: content.getProfiles(locale),
   treeEl: document.getElementById('tree'),
   profileEl: document.getElementById('profile'),
