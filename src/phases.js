@@ -34,7 +34,7 @@ export function filterByPhase(doc, phase) {
 // clear the filter.
 export function createPhaseBar(barEl, onSelect) {
   const options = [{ id: '', label: 'Alle Phasen' }].concat(PHASES);
-  const buttons = options.map(function (option) {
+  const buttons = options.map(function (option, index) {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'phase-chip';
@@ -42,6 +42,13 @@ export function createPhaseBar(barEl, onSelect) {
     button.dataset.phase = option.id;
     button.addEventListener('click', function () { onSelect(option.id); });
     barEl.appendChild(button);
+    if (index === 0) {
+      // Visually split the reset chip from the real phases.
+      const sep = document.createElement('span');
+      sep.className = 'chip-separator';
+      sep.setAttribute('aria-hidden', 'true');
+      barEl.appendChild(sep);
+    }
     return button;
   });
 

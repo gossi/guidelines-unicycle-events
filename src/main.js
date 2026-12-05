@@ -2,11 +2,12 @@ import { content } from './data.js';
 import { createSelection } from './selection.js';
 import { generateLatex } from './tex.js';
 import { downloadPdf } from './pdf.js';
-import { renderDoc, renderToc } from './html-view.js';
+import { renderDoc, renderToc, wireTocScroll } from './html-view.js';
 import { createPhaseBar, filterByPhase } from './phases.js';
 
 const previewEl = document.getElementById('preview');
 const tocEl = document.getElementById('toc');
+const contentEl = document.querySelector('.content');
 const loadingEl = document.getElementById('loading');
 const btnTex = document.getElementById('btn-tex');
 const btnPdf = document.getElementById('btn-pdf');
@@ -75,3 +76,6 @@ btnPdf.addEventListener('click', async function () {
     btnPdf.disabled = false;
   }
 });
+
+// TOC jumps use a short scripted scroll instead of native smooth scrolling.
+wireTocScroll(tocEl, contentEl);

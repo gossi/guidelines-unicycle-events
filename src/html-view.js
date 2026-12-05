@@ -75,3 +75,32 @@ export function renderToc(doc, container) {
   container.innerHTML = html;
   container.hidden = !doc.chapters.length;
 }
+
+// TOC clicks scroll the content pane themselves, in ~120ms. The native
+// smooth scroll runs fixed at half a second or more, which feels sluggish
+// for short hops; CSS scroll-behavior stays off because it would also
+// smooth these scripted writes.
+export function wireTocScroll(tocEl, scrollEl) {
+  const DURATION_MS = 120;
+
+  tocEl.addEventListener('click', function (event) {
+    const link = event.target.closest('a[href^="#"]');
+    if (!link) return;
+    event.preventDefault();
+    const target = document.getElementById(link.hash.slice(1));
+    if (!target) return;
+
+    const start = scrollEl.scrollTop;
+    const end = target.getBoundingClientRect().top - scrollEl.getBoundingClientRect().top + start - 16;
+    const distance = end - start;
+    if (!distance) return;
+
+    const t0 = performance.now();
+    requestAnimationFrame(function step(now) {
+      const p = Math.min((now - t0) / DURATION_MS, 1);
+      const eased = 1 - (1 - p) * (1 - p);
+      scrollEl.scrollTop = start + distance * eased;
+      if (p < 1) requestAnimationFrame(step);
+    });
+  });
+}

@@ -158,7 +158,7 @@ export function createSelection(options) {
     const total = data.chapters.reduce(function (sum, chapter) {
       return sum + chapter.sections.reduce(function (n, section) { return n + section.items.length; }, 0);
     }, 0);
-    countEl.textContent = countItems(selected) + ' von ' + total + ' Arbeitspaketen';
+    countEl.textContent = countItems(selected) + ' von ' + total;
     if (onChange) onChange(selected);
   }
 }
